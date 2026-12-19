@@ -1,0 +1,39 @@
+
+name: Build Brick Game Retro
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz projekt
+        uses: actions/checkout@v4
+
+      - name: Przygotuj Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Rozpakuj projekt
+        run: unzip -o Brick_Game_Retro_Android_Projekt.zip -d .
+
+      - name: Przygotuj Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Buduj grę APK
+        run: gradle assembleDebug
+
+      - name: Zapisz APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brick-Game-Retro-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
